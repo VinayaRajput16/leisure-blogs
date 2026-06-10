@@ -24,6 +24,7 @@ import {
   Notes as NotesIcon,
   Title as TitleIcon
 } from "@mui/icons-material";
+import api from "../api/axios";
 
 function UpdatePost() {
   const { id } = useParams();
@@ -36,59 +37,62 @@ function UpdatePost() {
   const [saving, setSaving] = useState(false);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    setLoading(true);
-    fetch(`http://localhost:5000/posts/${id}`)
-      .then((res) => res.json())
-      .then((data) => {
-        const post = data.post;
-        setTitle(post.title || "");
-        setContent(post.content || "");
-        setTags((post.tags || []).join(", "));
-      })
-      .catch((err) => console.error("Error fetching post:", err))
-      .finally(() => setLoading(false));
-  }, [id]);
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setSaving(true);
-    setMessage("");
-
+ useEffect(() => {
+  const fetchPost = async () => {
     try {
-      const res = await fetch(`http://localhost:5000/posts/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title,
-          content,
-          tags: tags
-            .split(",")
-            .map((tag) => tag.trim())
-            .filter((tag) => tag)
-        })
-      });
+      setLoading(true);
 
-      const data = await res.json();
+      const res = await api.get(`/posts/${id}`);
 
-      if (res.ok) {
-        setMessage("Post updated successfully.");
-        setMessageType("success");
-        setTimeout(() => {
-          navigate(`/posts/${id}`);
-        }, 1000);
-      } else {
-        setMessage("❌ Failed to update post: " + (data.message || "Unknown error"));
-        setMessageType("error");
-      }
+      const post = res.data.post;
+
+      setTitle(post.title || "");
+      setContent(post.content || "");
+      setTags((post.tags || []).join(", "));
     } catch (err) {
-      console.log(err);
-      setMessage("❌ Network error. Please try again.");
-      setMessageType("error");
+      console.error("Error fetching post:", err);
     } finally {
-      setSaving(false);
+      setLoading(false);
     }
   };
+
+  fetchPost();
+}, [id]);
+
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setSaving(true);
+  setMessage("");
+
+  try {
+    await api.put(`/posts/${id}`, {
+      title,
+      content,
+      tags: tags
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter((tag) => tag)
+    });
+
+    setMessage("Post updated successfully.");
+    setMessageType("success");
+
+    setTimeout(() => {
+      navigate(`/posts/${id}`);
+    }, 1000);
+  } catch (err) {
+    console.log(err);
+
+    setMessage(
+      "❌ Failed to update post: " +
+      (err.response?.data?.message || err.message)
+    );
+
+    setMessageType("error");
+  } finally {
+    setSaving(false);
+  }
+};
 
   const outlinedFieldSx = {
     '& .MuiOutlinedInput-root': {

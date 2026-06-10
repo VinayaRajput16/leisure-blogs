@@ -20,6 +20,7 @@ import {
   Delete as DeleteIcon,
   CalendarMonth as CalendarMonthIcon
 } from "@mui/icons-material";
+import api from "../api/axios";
 
 function Post() {
   const { id } = useParams();
@@ -30,40 +31,40 @@ function Post() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    setLoading(true);
-    fetch(`http://localhost:5000/posts/${id}`)
-      .then((res) => res.json())
-      .then((data) => {
-        setPost(data.post);
-      })
-      .catch((err) => console.error("Error fetching post:", err))
-      .finally(() => setLoading(false));
-  }, [id]);
-
-  const deletePost = async () => {
-    setDeleteError("");
-    setIsDeleting(true);
-
+  const fetchPost = async () => {
     try {
-      const res = await fetch(`http://localhost:5000/posts/${id}`, {
-        method: "DELETE",
-        headers: { "Content-Type": "application/json" }
-      });
-
-      if (res.ok) {
-        alert("Post deleted.");
-        navigate("/");
-      } else {
-        const data = await res.json().catch(() => ({}));
-        setDeleteError(data.message || "Error deleting post. Please try again.");
-      }
+      setLoading(true);
+      const res = await api.get(`/posts/${id}`);
+      setPost(res.data.post);
     } catch (err) {
-      console.log(err);
-      setDeleteError("Network error while deleting post.");
+      console.error("Error fetching post:", err);
     } finally {
-      setIsDeleting(false);
+      setLoading(false);
     }
   };
+
+  fetchPost();
+}, [id]);
+
+ const deletePost = async () => {
+  setDeleteError("");
+  setIsDeleting(true);
+
+  try {
+    await api.delete(`/posts/${id}`);
+
+    alert("Post deleted.");
+    navigate("/");
+  } catch (err) {
+    console.log(err);
+    setDeleteError(
+      err.response?.data?.message ||
+      "Error deleting post. Please try again."
+    );
+  } finally {
+    setIsDeleting(false);
+  }
+};
 
   if (loading) {
     return (

@@ -4,7 +4,9 @@ import postRoutes from './routes/postRoutes.js';
 import errorHandler from "./middlewares/errorHandler.js";
 
 const app = express();
-app.use(cors());
+app.use(cors({
+    origin: process.env.CLIENT_URL || "http://localhost:5173"
+}));
 app.use(express.json());
 app.use('/posts', postRoutes);
 

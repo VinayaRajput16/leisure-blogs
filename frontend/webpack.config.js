@@ -1,6 +1,10 @@
 import path from "path";
 import { fileURLToPath } from "url";
 import HtmlWebpackPlugin from "html-webpack-plugin";
+import webpack from "webpack";
+import dotenv from "dotenv";
+
+dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -34,16 +38,19 @@ export default {
     new HtmlWebpackPlugin({
       template: "./public/index.html",
     }),
+
+    new webpack.DefinePlugin({
+      "process.env.BASE_URL": JSON.stringify(process.env.BASE_URL),
+    }),
   ],
 
   devServer: {
-  static: {
-    directory: path.join(__dirname, "dist"),
+    static: {
+      directory: path.join(__dirname, "dist"),
+    },
+    port: 5173,
+    open: true,
+    hot: true,
+    historyApiFallback: true,
   },
-  port: 3000,
-  open: true,
-  hot: true,
-
-  historyApiFallback: true,
-},
 };

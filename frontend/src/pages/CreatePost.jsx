@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import Button from '../components/Button.jsx';
 import { useNavigate } from 'react-router-dom';
+import api from '../api/axios.js';
 import {
   Container,
   Card,
@@ -33,40 +34,23 @@ function CreatePost() {
     setMessage("");
 
     try {
-      const res = await fetch('http://localhost:5000/posts', {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title,
-          content,
-          tags: tags.split(",").map((tag) => tag.trim()).filter(tag => tag)
-        })
-      });
+  await api.post("/posts", {
+    title,
+    content,
+    tags: tags
+      .split(",")
+      .map(tag => tag.trim())
+      .filter(Boolean)
+  });
 
-      const data = await res.json();
+  setMessage("✅ Post created successfully!");
+  setMessageType("success");
 
-      if (res.ok) {
-        setMessage("✅ Post created successfully!");
-        setMessageType("success");
-        setTitle("");
-        setContent("");
-        setTags("");
-
-        setTimeout(() => {
-          navigate("/");
-        }, 1400);
-      } else {
-        setMessage("❌ Failed to create post: " + (data.message || "Unknown error"));
-        setMessageType("error");
-      }
-    } catch (err) {
-      console.error(err);
-      setMessage("❌ Network error. Please check your connection.");
-      setMessageType("error");
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
+} catch (err) {
+  setMessage(err.response?.data?.message || "Something went wrong");
+  setMessageType("error");
+}
+};
 
   // Shared sx for outlined TextField that adapts to light/dark mode and handles autofill
   const outlinedFieldSx = {

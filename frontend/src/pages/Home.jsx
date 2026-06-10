@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import Post from "./Post.jsx";
 import { useNavigate } from "react-router-dom";
 import Button from "../components/Button.jsx";
+import api from "../api/axios.js";
 import {
     Container,
     Card,
@@ -19,17 +20,21 @@ function Home() {
     const navigate = useNavigate();
 
     useEffect(() => {
-        fetch("http://localhost:5000/posts")
-            .then((response) => response.json())
-            .then((data) => {
-                console.log(data.posts);
-                setPosts(data.posts);
-                setLoading(false);
-            })
-            .catch((err) => {
-                setLoading(false);
-                console.error("Error fetching posts:", err)});
-    }, []);
+    const fetchPosts = async () => {
+        try {
+            const res = await api.get("/posts");
+
+            console.log(res.data.posts);
+            setPosts(res.data.posts);
+        } catch (err) {
+            console.error("Error fetching posts:", err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    fetchPosts();
+}, []);
 
     if (loading) {
         return (
